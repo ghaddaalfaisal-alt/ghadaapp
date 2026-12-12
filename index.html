@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TechSOS | مساعدك التقني</title>
+<meta name="claude:search" content="TechSOS هو مساعد تقني عربي لتشخيص مشاكل الأجهزة. تجيب عن أسئلة قصيرة فتظهر خطوات الحل، ويمكنك حفظ الحلول وتسجيل طلب صيانة تجريبي.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F8FF;--card:#fff;--text:#0A2A66;--line:#d5e2f7;--blue:#1E73E8;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#04132D;--card:#081E42;--text:#eef4ff;--line:#1d3b6e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#04132D;--card:#081E42;--text:#eef4ff;--line:#1d3b6e;color-scheme:dark}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;line-height:1.7}
+main,nav,header{max-width:640px;margin:auto;padding:12px 16px}
+h1,h2{font-family:Cairo,Tahoma,sans-serif;margin:8px 0}
+nav{display:flex;gap:8px}
+nav button{flex:1}
+button,input{font:inherit;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px}
+button{cursor:pointer}
+.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input{width:100%;margin:4px 0}
+.center{text-align:center}
+.about .card{border-radius:4px}
+.feat{display:flex;gap:12px;align-items:center}
+.feat i{font-style:normal;font-size:24px;background:#dbe8fd;border-radius:16px;padding:6px 14px}
+.wide{width:100%}
+nav{flex-wrap:wrap}nav button{font-size:14px;padding:6px}
+.hero{background:linear-gradient(180deg,#041C47,#082A6B);color:#fff;border-radius:24px;padding:32px 20px;text-align:center}
+.hero.small{padding:14px}
+.touch{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;touch-action:none;margin-bottom:10px}
+.touch b{aspect-ratio:1;border:1px solid var(--line);background:var(--card)}.touch b.on{background:#1E88FF}
+audio{width:100%}
+.about{background:#D0E0F7;color:#000;padding:14px;border-radius:8px}
+.about>button{background:none;border:0;color:#7d879c;font-size:34px}
+.about .card{background:#fff;color:#000;border:0;border-radius:0}
+.about h1+p{color:#8a93a8;font-weight:600}
+.about h1 span{color:#1478F0}
+.feat i{display:flex;padding:14px}
+.flow{background:#F8F9FD;color:#000;text-align:center;padding:16px}
+.flow h2{color:#1B2A4A}
+.steps{display:flex;align-items:center;gap:8px;font-weight:600}
+.steps progress{flex:1;height:5px;appearance:none;-webkit-appearance:none;border:0;background:#D8DAE0}
+.steps progress::-webkit-progress-bar{background:#D8DAE0}
+.steps progress::-webkit-progress-value{background:#1478F0}
+.steps progress::-moz-progress-bar{background:#1478F0}
+.flow img{width:60%;max-width:240px}
+.flow .opt,.flow .go{display:block;width:100%;margin:10px 0}
+.flow .opt{background:#fff;color:#000;border-color:#D6E0F0;text-align:right}
+.flow .opt.sel{border:2px solid #1967F0}
+.flow .go{background:#1967F0;color:#fff;border:0;margin-top:28px}
+.flow .go:disabled{opacity:.6}
+.tips{background:#fff;border:1px solid #E8ECF5;border-radius:10px;padding:14px;text-align:right;font-weight:600}
+</style>
+</head>
+<body>
+<header><h1 dir="ltr" style="text-align:right">TechSOS 🛠️</h1>مساعدك التقني لمشاكل الأجهزة</header>
+<nav>
+  <button onclick="about()">نبذة</button>
+  <button onclick="home()">الرئيسية</button>
+  <button onclick="saved()">المحفوظات</button>
+  <button onclick="tickets()">طلبات الصيانة</button>
+</nav>
+<main id="app"></main>
+<script>
+const G = [
+ {icon:'🔋',title:'الشحن والبطارية',warn:'لا تضغط على البطارية إذا كانت منتفخة.',
+  q:['هل تظهر علامة الشحن عند التوصيل؟','هل جربت شاحناً وكابلاً آخر؟','هل يسخن الجهاز أثناء الشحن؟'],
+  s:['جرّب كابلاً ورأس شاحن أصليين','أطفئ الجهاز ونظّف منفذ الشحن برفق بأداة خشبية','قيّد التطبيقات المستهلكة للبطارية']},
+ {icon:'📱',title:'الشاشة واللمس',warn:'تأكد من عدم وجود كسر قبل الضغط على الشاشة.',
+  q:['هل بدأت المشكلة بعد سقوط؟','هل تظهر خطوط أو بقع؟','هل استمرت بعد إزالة واقي الشاشة؟'],
+  s:['أعد تشغيل الجهاز قسرياً','أزل واقي الشاشة وجرّب اللمس','وفّر 10% على الأقل من مساحة التخزين']},
+ {icon:'🔊',title:'الصوت والمايك',warn:'لا تدخل إبراً أو سوائل في فتحات السماعة.',
+  q:['هل يعمل الصوت بسماعة خارجية؟','هل تعرض الجهاز لغبار أو رطوبة؟','هل المشكلة في كل التطبيقات؟'],
+  s:['أطفئ البلوتوث مؤقتاً','سجّل مقطعاً صوتياً لاختبار المايك','نظّف شبك السماعة بفرشاة ناعمة جافة']},
+ {icon:'📶',title:'الشبكة والإنترنت',warn:'لا تضغط زر Reset في الراوتر دون بيانات مزود الخدمة.',
+  q:['هل التقطع على كل الأجهزة؟','هل ضوء الإنترنت في الراوتر أحمر؟','هل تضعف الإشارة عند الابتعاد؟'],
+  s:['افصل الراوتر 60 ثانية ثم شغّله','استخدم 5GHz للقريب و2.4GHz للبعيد','جرّب DNS مثل 1.1.1.1']},
+ {icon:'💾',title:'التخزين والبطء',warn:'خذ نسخة احتياطية قبل الحذف.',
+  q:['هل المساحة المتبقية أقل من 5 جيجابايت؟','هل تغلق التطبيقات فجأة؟','هل مرت أسابيع دون إعادة تشغيل؟'],
+  s:['احذف الملفات المؤقتة وسلة المحذوفات','انقل الصور للتخزين السحابي','أعد التشغيل وحدّث التطبيقات']},
+ {icon:'🌡️',title:'الحرارة والنظام',warn:'لا تشغّل اللابتوب على الوسائد أو الأقمشة.',
+  q:['هل صوت المروحة مرتفع باستمرار؟','هل استهلاك الذاكرة أو القرص فوق 90%؟','هل ينطفئ الجهاز فجأة؟'],
+  s:['أوقف برامج بدء التشغيل غير الضرورية','حدّث النظام ووفّر مساحة فارغة','ارفع الجهاز ونظّف فتحات التهوية']}
+];
+
+const app = document.getElementById('app');
+let cur, n, yes;
+
+function load(key){ try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } }
+function store(key, value){ try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function about(){
+  const f = [['<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1E5FD9" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="M15 15l5 5"/></svg>','تشخيص ذكي للمشكلة','أسئلة بسيطة تحدد سبب العطل بدقة'],
+    ['<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1E5FD9" stroke-width="1.6"><path d="M20 12v7H4V4h12M8 11l4 4 9-10"/></svg>','حلول خطوة بخطوة','تعليمات واضحة وسهلة التطبيق'],
+    ['<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1E5FD9" stroke-width="1.6"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg>','مكتبة الأجهزة والنصائح','مقالات للجوالات واللابتوبات والأجهزة'],
+    ['<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1E5FD9" stroke-width="1.6"><path d="M6 3h12v18l-6-4-6 4z"/></svg>','حفظ المشكلات','ارجع لأي حل بضغطة واحدة عندما ترغب برؤيته']];
+  app.innerHTML = `<div class="about"><button onclick="home()" aria-label="رجوع">›</button>
+    <div class="center"><h2>نبذة عن التطبيق</h2>
+    <svg width="70" height="110" viewBox="0 0 70 110" fill="none" stroke="#1E5FD9" stroke-width="2" stroke-linecap="round">
+      <rect x="6" y="3" width="58" height="104" rx="12"/><path d="M28 20h14M35 39v5M35 76v5M14 60h5M51 60h5M21 46l3 3M46 71l3 3M49 46l-3 3M24 71l-3 3"/><circle cx="35" cy="60" r="11"/></svg>
+    <h1 dir="ltr">Tech<span style="color:#1E73E8">SOS</span></h1><p>مساعدك التقني لمشاكل الجوال</p></div>
+    <div class="card">تطبيق عربي يساعدك على تشخيص مشاكل جوالك، وحلها خطوة بخطوة.<br>بدون الحاجة الى خبرة تقنية سابقة<br>أجب عن أسئلة بسيطة وسنقترح عليك<br>الحل الأنسب مع نصائح للحفاظ على جهازك.</div>
+    <h2>ما يقدمه التطبيق</h2>` +
+    f.map(([i,t,d]) => `<div class="card feat"><i>${i}</i><div><b>${t}</b><br>${d}</div></div>`).join('') + '</div>';
+}
+function cable(){
+  app.innerHTML = `<div class="center"><h2>جرب كابل آخر متوافق</h2>
+    <progress class="wide" value="4" max="5"></progress> 4/5
+    <div style="font-size:64px">🔌</div>
+    <p>استخدم كابل أصلي أو معتمد<br>وتأكد من تركيبه بشكل صحيح.</p></div>
+    <div class="card"><b>نصائح مهمة:</b><br>✅ استخدم كابل أصلي أو معتمد<br>✅ تأكد من إحكام توصيل الكابل<br>❌ لا تستخدم كابل تالف</div>
+    <button class="main wide" onclick="result()">تم التجربة ، متابعة</button>`;
+}
+function home(){
+  app.innerHTML = '<h2>اختر نوع المشكلة</h2><div class="grid">' +
+    G.map((g,i) => `<button onclick="start(${i})">${g.icon}<br>${g.title}</button>`).join('') + '</div>';
+}
+function start(i){ cur = i; n = 0; yes = []; ask(); }
+function ask(){
+  const g = G[cur];
+  if (n === g.q.length) return cur === 0 ? cable() : result();
+  app.innerHTML = `<div class="card">سؤال ${n+1} من ${g.q.length}<h2>${g.q[n]}</h2>
+    <div class="row"><button class="main" onclick="answer(true)">نعم</button><button onclick="answer(false)">لا</button></div></div>`;
+}
+function answer(a){ yes.push(a); n++; ask(); }
+function solution(g){
+  return `<h2>${g.icon} ${g.title}</h2><ol>${g.s.map(x => `<li>${x}</li>`).join('')}</ol><p>⚠️ ${g.warn}</p>`;
+}
+function result(){
+  const g = G[cur];
+  const notes = g.q.map((q,i) => `<li>${q} <b>${yes[i] ? 'نعم' : 'لا'}</b></li>`).join('');
+  app.innerHTML = `<div class="card">${solution(g)}<p>إجاباتك:</p><ul>${notes}</ul>
+    <div class="row"><button class="main" onclick="keep(this)">حفظ الحل</button>
+    <button onclick="tickets(G[cur].title)">ما انحلت؟ اطلب صيانة</button></div></div>`;
+}
+function keep(btn){
+  const list = load('saved');
+  if (!list.includes(cur)) store('saved', [...list, cur]);
+  btn.textContent = 'تم الحفظ ✓';
+}
+function saved(){
+  const list = load('saved');
+  app.innerHTML = '<h2>المحفوظات</h2>' + (list.length
+    ? list.map(i => `<div class="card">${solution(G[i])}<button onclick="unsave(${i})">حذف</button></div>`).join('')
+    : '<p>لا توجد حلول محفوظة. ابدأ تشخيصاً ثم احفظ الحل.</p>');
+}
+function unsave(i){ store('saved', load('saved').filter(x => x !== i)); saved(); }
+function tickets(problem = ''){
+  app.innerHTML = `<h2>طلبات الصيانة</h2><p>نسخة تجريبية: الطلب يُحفظ على هذا الجهاز فقط ولا يُرسل لأحد.</p>
+    <form onsubmit="addTicket(event)"><input name="device" placeholder="اسم الجهاز" required>
+    <input name="problem" placeholder="وصف المشكلة" value="${esc(problem)}" required>
+    <button class="main">إضافة الطلب</button></form>` +
+    load('tickets').map((t,i) => `<div class="card"><b>${esc(t.device)}</b><br>${esc(t.problem)}<br>
+    <button onclick="removeTicket(${i})">إلغاء الطلب</button></div>`).join('');
+}
+function addTicket(e){
+  e.preventDefault();
+  const f = e.target;
+  store('tickets', [...load('tickets'), {device: f.device.value, problem: f.problem.value}]);
+  tickets();
+}
+function removeTicket(i){ store('tickets', load('tickets').filter((_,x) => x !== i)); tickets(); }
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const bar = document.querySelector('nav');
+const LOGO = `<svg viewBox="0 0 120 136" width="96" fill="none"><path d="M60 8L108 26V68C108 98 86.5 119.5 60 129C33.5 119.5 12 98 12 68V26Z" stroke="#38BDF8" stroke-width="6" fill="#041C47"/><path d="M71.5 47.5C67.5 45.8 62.7 46.6 59.5 49.8C56.8 52.5 55.9 56.4 56.9 59.9L42.8 74C40.7 76.1 40.7 79.5 42.8 81.6C44.9 83.7 48.3 83.7 50.4 81.6L64.5 67.5C68 68.5 71.9 67.6 74.6 64.9C77.8 61.7 78.6 56.9 76.9 52.9L71.2 58.6L65.8 53.2Z" fill="#1E88FF"/></svg>`;
+const user = () => load('users').find(u => u.id === load('session'));
+const show = (html, nav = true) => { stop(); bar.style.display = nav ? 'flex' : 'none'; app.innerHTML = html; scrollTo(0,0); };
+let stream;
+function stop(){ if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+const btn = (fn, text, cls = '') => `<button class="wide ${cls}" onclick="${fn}">${text}</button>`;
+const field = (name, label, type = 'text') => `<input name="${name}" type="${type}" placeholder="${label}" aria-label="${label}" required>`;
+
+function splash(){ show(`<div class="hero">${LOGO}<h1 dir="ltr">Tech<span style="color:#1E88FF">SOS</span></h1><h2>مساعدك التقني لمشاكل الأجهزة</h2><p>خدماتك · بسرعة · أمان · أسهل</p>${btn('about()','ابدأ الآن ←','main')}</div>`, false); }
+const oldAbout = about;
+about = function(){ stop(); oldAbout(); bar.style.display = user() ? 'flex' : 'none'; app.insertAdjacentHTML('beforeend', btn(user() ? 'home()' : 'welcome()', 'متابعة', 'main')); };
+function welcome(){ show(`<div class="card center">${LOGO}<h2>مرحباً بك في TechSOS</h2>${btn("auth('login')",'تسجيل الدخول','main')}<p></p>${btn("auth('signup')",'إنشاء حساب جديد')}<p></p>${btn('guest()','تخطي والدخول كزائر')}</div>`, false); }
+function guest(){ store('session','guest'); home(); }
+function auth(mode){
+  const title = {login:'تسجيل الدخول', signup:'إنشاء حساب جديد', forgot:'استعادة كلمة السر'}[mode];
+  show(`<button onclick="welcome()">→ رجوع</button><form class="card" onsubmit="submitAuth(event,'${mode}')"><h2>${title}</h2><p id="msg" role="alert"></p>
+    ${mode === 'signup' ? field('fullName','الاسم الكامل') + field('phone','رقم الجوال','tel') : ''}
+    ${field('email','البريد الإلكتروني','email')}${field('pass', mode === 'forgot' ? 'كلمة المرور الجديدة' : 'كلمة المرور (6 أحرف فأكثر)','password')}
+    ${mode !== 'login' ? field('pass2','تأكيد كلمة المرور','password') : ''}<button class="main wide">${title}</button>
+    ${mode === 'login' ? `<p></p><button type="button" class="wide" onclick="auth('forgot')">هل نسيت كلمة السر؟</button>` : ''}</form>`, false);
+}
+async function hash(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+async function submitAuth(e, mode){
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target)), users = load('users');
+  const email = f.email.trim().toLowerCase(), u = users.find(x => x.email === email), fail = m => $('msg').textContent = m;
+  if (mode !== 'login' && f.pass.length < 6) return fail('كلمة المرور قصيرة');
+  if (mode !== 'login' && f.pass !== f.pass2) return fail('كلمتا المرور غير متطابقتين');
+  const pass = await hash(f.pass);
+  if (mode === 'signup') {
+    if (u) return fail('البريد مسجل مسبقاً');
+    const id = Date.now();
+    store('users', [...users, {id, email, pass, fullName:f.fullName, phone:f.phone}]); store('session', id);
+  } else if (!u || (mode === 'login' && u.pass !== pass)) return fail('البيانات غير صحيحة');
+  else if (mode === 'forgot') { u.pass = pass; store('users', users); return auth('login'); }
+  else store('session', u.id);
+  home();
+}
+const COST = ['120 – 260','180 – 550','110 – 240','80 – 160','60 – 140','90 – 220'];
+const oldSolution = solution;
+solution = g => oldSolution(g) + `<p>التكلفة التقديرية للصيانة: ${COST[G.indexOf(g)]} ر.س</p>`;
+const oldHome = home;
+home = function(){ stop(); bar.style.display = 'flex'; oldHome();
+  app.insertAdjacentHTML('afterbegin', `<div class="hero small"><h2>مرحباً ${user() ? esc(user().fullName) : 'بك'}</h2><p>مشاكل متكررة في جهازك؟ ابدأ التشخيص خطوة بخطوة.</p></div>`); };
+const oldResult = result;
+result = function(){ oldResult(); store('history', [{g:cur, d:new Date().toLocaleDateString('ar-SA')}, ...load('history')].slice(0,20)); };
+
+function devices(){
+  const list = load('devices');
+  show(`<h2>أجهزتي</h2><form class="card" onsubmit="addDevice(event)">${field('name','اسم الجهاز')}${field('model','الموديل')}<button class="main wide">إضافة جهاز</button></form>` +
+    (list.map((d,i) => `<div class="card"><b>${esc(d.name)}</b><br>${esc(d.model)}<br><button onclick="delDevice(${i})">حذف</button></div>`).join('') || '<p>لم تضف أي جهاز بعد.</p>'));
+}
+function addDevice(e){ e.preventDefault(); store('devices', [...load('devices'), Object.fromEntries(new FormData(e.target))]); devices(); }
+function delDevice(i){ store('devices', load('devices').filter((_,x) => x !== i)); devices(); }
+
+function tools(){ show(`<h2>أدوات الفحص المباشر</h2>${[['screenTest()','📱 فحص الشاشة'],['touchTest()','👆 فحص اللمس'],['beep(-1)','🔊 السماعة اليسرى'],['beep(1)','🔊 السماعة اليمنى'],['micTest()','🎙️ فحص المايك'],['netTest()','📶 فحص الشبكة']].map(([f,t]) => btn(f,t)).join('<p></p>')}<p id="out" role="status"></p>`); }
+function screenTest(){ const c = ['red','lime','blue','white','black']; let i = 0; const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:9;background:red'; d.onclick = () => ++i < c.length ? d.style.background = c[i] : d.remove(); document.body.append(d); }
+function touchTest(){ show(`<h2>المس كل المربعات</h2><div class="touch">${'<b onpointerdown="this.className=\'on\'"></b>'.repeat(48)}</div>${btn('tools()','رجوع')}`); }
+function beep(pan){ const a = new AudioContext(), o = a.createOscillator(), p = a.createStereoPanner(); p.pan.value = pan; o.connect(p).connect(a.destination); o.start(); o.stop(a.currentTime + 1); o.onended = () => a.close(); }
+async function micTest(){
+  try { stop(); stream = await navigator.mediaDevices.getUserMedia({audio:true}); const r = new MediaRecorder(stream);
+    r.ondataavailable = e => { stop(); if ($('out')) $('out').innerHTML = `<audio controls src="${URL.createObjectURL(e.data)}"></audio>`; };
+    r.start(); $('out').textContent = 'تكلم الآن… 3 ثوانٍ'; setTimeout(() => r.state === 'recording' && r.stop(), 3000);
+  } catch { $('out').textContent = 'تعذر الوصول للمايك. تأكد من السماح له.'; }
+}
+async function netTest(){ const t = performance.now(); try { await fetch(location.href, {cache:'no-store'}); $('out').textContent = 'زمن الاستجابة: ' + Math.round(performance.now() - t) + ' ms'; } catch { $('out').textContent = 'لا يوجد اتصال'; } }
+
+function profile(){
+  const u = user();
+  show(`<h2>الملف الشخصي</h2>` + (u ? `<form class="card" onsubmit="editProfile(event)">${field('fullName','الاسم')}${field('phone','الجوال','tel')}<button class="main wide">حفظ التعديلات</button></form>` : '<p>أنت تتصفح كزائر.</p>') +
+    `${btn('toggleDark()','الوضع الداكن / الفاتح')}<p></p>${btn('about()','نبذة عن التطبيق')}<p></p>${btn('logout()', u ? 'تسجيل الخروج' : 'تسجيل الدخول')}<h2>سجل التشخيص</h2>` +
+    (load('history').map(h => `<div class="card">${G[h.g].icon} ${G[h.g].title} · ${h.d}</div>`).join('') || '<p>لا يوجد سجل.</p>'));
+  if (u) { app.querySelector('[name=fullName]').value = u.fullName; app.querySelector('[name=phone]').value = u.phone; }
+}
+function editProfile(e){ e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); store('users', load('users').map(u => u.id === load('session') ? {...u, ...f} : u)); profile(); }
+function theme(t){ if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; }
+function toggleDark(){ const d = document.documentElement, dark = d.dataset.theme ? d.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; theme(dark ? 'light' : 'dark'); store('theme', d.dataset.theme); }
+function logout(){ store('session', null); welcome(); }
+for (const n of ['saved','tickets','start']) { const old = window[n]; window[n] = (...a) => { stop(); bar.style.display = 'flex'; old(...a); }; }
+bar.innerHTML = [['home','الرئيسية'],['devices','أجهزتي'],['tools','الفحص'],['saved','المحفوظات'],['tickets','الصيانة'],['profile','حسابي']].map(([f,t]) => `<button onclick="${f}()">${t}</button>`).join('');
+theme(load('theme'));
+user() || load('session') === 'guest' ? home() : splash();
+</script>
+
+<script>
+G[0].q = ['هل تظهر علامة الشحن عند التوصيل؟','هل يسخن الجهاز أثناء الشحن؟','هل يشحن الجوال عند استخدام شاحن آخر؟'];
+const bars = (title, n) => `<h2>${title}</h2><div class="steps"><span>${n}/5</span><progress value="${n}" max="5"></progress><span>${n}/5</span></div>`;
+let pick = null;
+const oldAsk = ask;
+ask = function(){
+  if (cur !== 0 || n === G[0].q.length) return oldAsk();
+  pick = null;
+  const opts = n === 2 ? ['نعم، يشحن الجوال','لا، لا يشحن الجوال'] : ['نعم','لا'];
+  app.innerHTML = `<div class="flow">${bars('التشخيص', n+1)}
+    <svg width="70" height="120" viewBox="0 0 70 120" fill="none" stroke="#4A6FD8" stroke-width="2"><rect x="5" y="3" width="60" height="114" rx="12" fill="#EEF2FF"/><path d="M27 11h16"/><rect x="14" y="38" width="40" height="22" rx="3"/><path d="M58 45v8"/><rect x="18" y="42" width="26" height="14" fill="#4A6FD8"/><path d="M39 74L28 92h8l-4 16 12-20h-8z" fill="#4A6FD8"/></svg>
+    <h3>${G[0].q[n]}</h3>${opts.map((t,i) => `<button class="opt" onclick="choose(this,${i === 0})">${t}</button>`).join('')}
+    <button class="go" id="next" disabled onclick="answer(pick)">التالي</button></div>`;
+};
+function choose(el, v){ pick = v; app.querySelectorAll('.opt').forEach(b => b.classList.toggle('sel', b === el)); document.getElementById('next').disabled = false; }
+cable = function(){
+  app.innerHTML = `<div class="flow">${bars('جرب كابل آخر متوافق', 4)}
+    <img alt="شاحن وكابل" src="data:image/jpeg;base64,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">
+    <h3>جرب كابل آخر متوافق</h3><p>استخدم كابل أصلي أو معتمد<br>وتأكد من تركيبه بشكل صحيح.</p>
+    <div class="tips"><b>نصائح مهمة:</b><br>✅ استخدم كابل أصلي أو معتمد<br>✅ تأكد من إحكام توصيل الكابل<br>❌ لا تستخدم كابل تالف</div>
+    <button class="go" onclick="result()">تم التجربة ، متابعة</button></div>`;
+};
+</script>
+</body>
+</html>
