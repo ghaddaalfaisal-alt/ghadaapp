@@ -55,6 +55,20 @@ audio{width:100%}
 .flow .go{background:#1967F0;color:#fff;border:0;margin-top:28px}
 .flow .go:disabled{opacity:.6}
 .tips{background:#fff;border:1px solid #E8ECF5;border-radius:10px;padding:14px;text-align:right;font-weight:600}
+.page{background:#F5F6FC;color:#000;padding:14px;border-radius:18px}
+.page button,.page input,.page select{background:#fff;color:#000}
+.page .row-item{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0;padding:10px 12px;background:#fff;border:1.5px solid #97A2B8;border-radius:12px;text-align:right}
+.row-item span{flex:1}.row-item small{display:block;color:#5d6885}.row-item em{font-style:normal;font-size:30px;color:#7d879c}
+.avatar{width:96px;height:96px;margin:8px auto;border-radius:50%;background:#EFEEF4;color:#2b3a5c;display:grid;place-items:center}
+.avatar svg{width:52px;height:52px}
+.page .logout{display:block;width:100%;margin-top:28px;color:#D32F2F;border-color:#D32F2F}
+.page .back{border:0;background:none;color:#1479F7;font-size:34px}
+.page .main{background:#1479F7;color:#fff;border-color:#1479F7}
+.box{display:block;border:1.5px solid #97A2B8;border-radius:12px;padding:8px 12px;margin:14px 0;font-weight:600}
+.page .box input{border:0;background:none}
+.seg{display:flex;flex-direction:column;gap:4px}.seg button{font-size:12px;min-height:32px}
+.page .seg .on{background:#1479F7;color:#fff}
+.page .switch{width:44px;margin:0;accent-color:#1479F7}
 </style>
 </head>
 <body>
@@ -277,5 +291,59 @@ cable = function(){
     <button class="go" onclick="result()">تم التجربة ، متابعة</button></div>`;
 };
 </script>
+<script>
+const icon = d => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">${d}</svg>`;
+const I = {
+  user: icon('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0z"/>'),
+  list: icon('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6M9 10h6M9 14h6"/>'),
+  mark: icon('<path d="M6 3h12v18l-6-4-6 4z"/>'),
+  gear: icon('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="4 2.3"/>'),
+  help: icon('<path d="M4 14v-2a8 8 0 0116 0v2M4 13h3v6H4zM17 13h3v6h-3z"/>'),
+  info: icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.1"/>'),
+  sun: icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),
+  bell: icon('<path d="M6 17v-6a6 6 0 0112 0v6l2 1H4zM10 21h4"/>'),
+  globe: icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/>'),
+  shield: icon('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6"/>')
+};
+const row = (fn, ic, title, sub = '') => `<button class="row-item" onclick="${fn}">${ic}<span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span><em>‹</em></button>`;
+const back = fn => `<button class="back" onclick="${fn}" aria-label="رجوع">›</button>`;
+const out = () => `<button class="logout" onclick="logout()">${user() ? 'تسجيل الخروج' : 'تسجيل الدخول'}</button>`;
+const avatar = () => `<div class="avatar">${I.user}</div>`;
+profile = function(){
+  const u = user();
+  show(`<div class="page">${avatar()}<p class="center">@ ${u ? esc(u.fullName) : 'زائر'}</p>${row('account()',I.user,'معلومات الحساب')}${row('historyPage()',I.list,'سجل التشخيصات')}${row('saved()',I.mark,'المشكلات المحفوظه')}${row('settings()',I.gear,'الإعدادات')}${row('helpPage()',I.help,'المساعدة والدعم')}${row('about()',I.info,'نبذة عن التطبيق')}${out()}</div>`);
+};
+function account(){
+  const u = user();
+  if (!u) return show(`<div class="page">${back('profile()')}<p>أنت تتصفح كزائر. سجل الدخول لعرض معلومات حسابك.</p>${out()}</div>`);
+  const input = (name, label, type, value, extra = 'required') => `<label class="box">${label}<input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
+  show(`<div class="page">${back('profile()')}${avatar()}<form onsubmit="saveAccount(event)">${input('fullName','الاسم كامل','text',u.fullName)}${input('email','البريد الاكتروني','email',u.email)}${input('phone','رقم الجوال','tel',u.phone)}${input('pass','تغير كلمة المرور','password','','minlength="6" autocomplete="new-password"')}<p id="msg" role="status"></p><button class="main wide">حفظ التغييرات</button></form></div>`);
+}
+async function saveAccount(e){
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target)), id = load('session'), users = load('users');
+  f.email = f.email.trim().toLowerCase();
+  if (users.some(u => u.id !== id && u.email === f.email)) return $('msg').textContent = 'البريد مسجل مسبقاً';
+  if (f.pass) f.pass = await hash(f.pass); else delete f.pass;
+  store('users', users.map(u => u.id === id ? {...u, ...f} : u));
+  $('msg').textContent = 'تم الحفظ ✓';
+}
+function settings(){
+  const u = user(), t = document.documentElement.dataset.theme, dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
+  show(`<div class="page">${back('profile()')}<h2 class="center">الإعدادات</h2><p class="center">قم بتخصيص تجربتك في TechSOS</p>
+    <div class="row-item">${I.user}<span><b>${u ? esc(u.fullName) : 'زائر'}</b><small>${u ? esc(u.email) : ''}</small></span><button onclick="account()">✎ تعديل البيانات</button></div>
+    ${row('account()',I.user,'معلومات الحساب','عرض وتعديل معلومات حسابك')}
+    <div class="row-item">${I.sun}<span><b>المظهر</b><small>تغيير المظهر بين الوضع الفاتح والداكن</small></span><div class="seg"><button class="${dark ? '' : 'on'}" onclick="setTheme('light')">☀ الوضع الفاتح</button><button class="${dark ? 'on' : ''}" onclick="setTheme('dark')">☾ الوضع الداكن</button></div></div>
+    <label class="row-item">${I.bell}<span><b>الإشعارات</b><small>إدارة الإشعارات التي ترغب في استلامها</small></span><input type="checkbox" class="switch" ${load('notify') !== false ? 'checked' : ''} onchange="store('notify', this.checked)"></label>
+    <div class="row-item">${I.globe}<span><b>اللغة</b><small>اختر اللغة المفضلة لك</small></span><select aria-label="اللغة"><option>العربية</option></select></div>
+    ${row('privacyPage()',I.shield,'الأمان والخصوصية','إدارة إعدادات الأمان والخصوصية')}${row('helpPage()',I.help,'المساعدة والدعم','الحصول على المساعدة أو التواصل معنا')}${out()}</div>`);
+}
+function setTheme(t){ theme(t); store('theme', t); settings(); }
+function historyPage(){ show(`<div class="page">${back('profile()')}<h2>سجل التشخيصات</h2>${load('history').map(h => `<div class="row-item">${G[h.g].icon}<span><b>${G[h.g].title}</b><small>${h.d}</small></span></div>`).join('') || '<p>لا يوجد سجل.</p>'}</div>`); }
+function privacyPage(){ show(`<div class="page">${back('settings()')}<h2>الأمان والخصوصية</h2><p>بياناتك محفوظة في متصفح هذا الجهاز فقط. هذه نسخة تجريبية، فلا تستخدم كلمة مرور حقيقية.</p><button class="logout" onclick="wipe(this)">حذف كل بياناتي من الجهاز</button></div>`); }
+function wipe(b){ if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'اضغط مرة ثانية للتأكيد'; return; } ['users','session','devices','saved','tickets','history','theme','notify'].forEach(k => localStorage.removeItem(k)); location.reload(); }
+function helpPage(){ show(`<div class="page">${back('profile()')}<h2>المساعدة والدعم</h2><div class="row-item"><span><b>كيف أشخص مشكلة؟</b><small>من الرئيسية اختر نوع المشكلة ثم أجب عن الأسئلة.</small></span></div><div class="row-item"><span><b>كيف أرجع لحل سابق؟</b><small>اضغط حفظ الحل، وتجده في المحفوظات.</small></span></div>${row('tickets()',I.help,'طلب صيانة')}</div>`); }
+</script>
 </body>
+
 </html>
