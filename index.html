@@ -69,6 +69,25 @@ audio{width:100%}
 .seg{display:flex;flex-direction:column;gap:4px}.seg button{font-size:12px;min-height:32px}
 .page .seg .on{background:#1479F7;color:#fff}
 .page .switch{width:44px;margin:0;accent-color:#1479F7}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .page,:root:not([data-theme="light"]) .about{background:#081E42;color:#eef4ff}:root:not([data-theme="light"]) .flow h2,:root:not([data-theme="light"]) .flow h3{color:#eef4ff}:root:not([data-theme="light"]) .flow .opt,:root:not([data-theme="light"]) .tips,:root:not([data-theme="light"]) .about .card,:root:not([data-theme="light"]) .page .row-item,:root:not([data-theme="light"]) .page input,:root:not([data-theme="light"]) .page select,:root:not([data-theme="light"]) .page button{background:#0F2752;color:#eef4ff;border-color:#2A4A85}:root:not([data-theme="light"]) .flow .opt.sel{border-color:#4A9BFF;background:#163A73}:root:not([data-theme="light"]) .flow .go,:root:not([data-theme="light"]) .page .main,:root:not([data-theme="light"]) .page .seg .on{background:#1967F0;color:#fff;border-color:#1967F0}:root:not([data-theme="light"]) .steps progress{background:#2A3F66}:root:not([data-theme="light"]) .page .box{border-color:#2A4A85}:root:not([data-theme="light"]) .page .box input{background:none}:root:not([data-theme="light"]) .page .row-item small,:root:not([data-theme="light"]) .about h1+p{color:#A9B8D6}:root:not([data-theme="light"]) .page .logout{color:#FF7B7B;border-color:#FF7B7B}:root:not([data-theme="light"]) .avatar{background:#163A73;color:#cfe0ff}:root:not([data-theme="light"]) .steps progress::-webkit-progress-bar{background:#2A3F66}}
+:root[data-theme="dark"] .flow,:root[data-theme="dark"] .page,:root[data-theme="dark"] .about{background:#081E42;color:#eef4ff}:root[data-theme="dark"] .flow h2,:root[data-theme="dark"] .flow h3{color:#eef4ff}:root[data-theme="dark"] .flow .opt,:root[data-theme="dark"] .tips,:root[data-theme="dark"] .about .card,:root[data-theme="dark"] .page .row-item,:root[data-theme="dark"] .page input,:root[data-theme="dark"] .page select,:root[data-theme="dark"] .page button{background:#0F2752;color:#eef4ff;border-color:#2A4A85}:root[data-theme="dark"] .flow .opt.sel{border-color:#4A9BFF;background:#163A73}:root[data-theme="dark"] .flow .go,:root[data-theme="dark"] .page .main,:root[data-theme="dark"] .page .seg .on{background:#1967F0;color:#fff;border-color:#1967F0}:root[data-theme="dark"] .steps progress{background:#2A3F66}:root[data-theme="dark"] .page .box{border-color:#2A4A85}:root[data-theme="dark"] .page .box input{background:none}:root[data-theme="dark"] .page .row-item small,:root[data-theme="dark"] .about h1+p{color:#A9B8D6}:root[data-theme="dark"] .page .logout{color:#FF7B7B;border-color:#FF7B7B}:root[data-theme="dark"] .avatar{background:#163A73;color:#cfe0ff}:root[data-theme="dark"] .steps progress::-webkit-progress-bar{background:#2A3F66}
+.quiz-icon{width:120px;height:120px;margin:16px auto;border-radius:50%;background:#1967F022;border:2px solid #4A6FD8;display:grid;place-items:center;font-size:60px}
+.skip,.flow .skip{display:flex;align-items:center;gap:6px;margin:12px auto 0;padding:8px 22px;border-radius:999px;border:2px solid #1967F0;background:transparent;color:#1967F0;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body .skip{color:#8CC0FF;border-color:#4A9BFF}}
+:root[data-theme="dark"] body .skip{color:#8CC0FF;border-color:#4A9BFF}
+/* خلفية النبذة نفس خلفية التطبيق */
+body .about,:root:not([data-theme="light"]) body .about,:root[data-theme="dark"] body .about{background:var(--bg);border-radius:0}
+.about h2,.about b,.about h1{color:var(--text)}
+.about .card{border-radius:14px}
+#splash{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;background:radial-gradient(circle at 75% 0,#06347F,#021F52 55%,#021A45)}
+#splash .lines{position:absolute;inset:0;width:100%;height:100%;opacity:.25}
+#splash .brand{position:relative;padding:16px;animation:in .9s ease-out both}
+#splash .name{font:700 56px/1.2 Cairo,Tahoma,sans-serif;margin:8px 0 28px}
+#splash .name span{color:#1E88FF}
+#splash p{font-size:20px;font-weight:600;margin:0 0 14px}
+#splash small{font-size:15px}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){#splash .brand{animation:none}}
 </style>
 </head>
 <body>
@@ -148,7 +167,7 @@ function solution(g){
 }
 function result(){
   const g = G[cur];
-  const notes = g.q.map((q,i) => `<li>${q} <b>${yes[i] ? 'نعم' : 'لا'}</b></li>`).join('');
+  const notes = g.q.map((q,i) => `<li>${q} <b>${yes[i] === null ? 'تم التخطي' : yes[i] ? 'نعم' : 'لا'}</b></li>`).join('');
   app.innerHTML = `<div class="card">${solution(g)}<p>إجاباتك:</p><ul>${notes}</ul>
     <div class="row"><button class="main" onclick="keep(this)">حفظ الحل</button>
     <button onclick="tickets(G[cur].title)">ما انحلت؟ اطلب صيانة</button></div></div>`;
@@ -344,6 +363,94 @@ function privacyPage(){ show(`<div class="page">${back('settings()')}<h2>الأ�
 function wipe(b){ if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'اضغط مرة ثانية للتأكيد'; return; } ['users','session','devices','saved','tickets','history','theme','notify'].forEach(k => localStorage.removeItem(k)); location.reload(); }
 function helpPage(){ show(`<div class="page">${back('profile()')}<h2>المساعدة والدعم</h2><div class="row-item"><span><b>كيف أشخص مشكلة؟</b><small>من الرئيسية اختر نوع المشكلة ثم أجب عن الأسئلة.</small></span></div><div class="row-item"><span><b>كيف أرجع لحل سابق؟</b><small>اضغط حفظ الحل، وتجده في المحفوظات.</small></span></div>${row('tickets()',I.help,'طلب صيانة')}</div>`); }
 </script>
+<script>
+// لكل سؤال: [لو الإجابة نعم، لو الإجابة لا] وكل واحد [المشكلة، الحل]
+const DX = [
+ [[null,['علامة الشحن ما تظهر','جرّبي شاحناً آخر ونظّفي منفذ الشحن برفق']],[['الجهاز يسخن أثناء الشحن','افصليه واتركيه يبرد، ولا تستخدميه وهو يشحن'],null],[['الشاحن أو الكابل الأول غالباً تالف','استبدليه بشاحن أصلي أو معتمد'],['ما يشحن مع شاحن آخر','الاحتمال في المنفذ أو البطارية، راجعي فني']]],
+ [[['ضرر محتمل بعد السقوط','افحصي الشاشة عند فني'],null],[['خلل محتمل في الشاشة','لا تضغطي عليها وراجعي فني'],null],[['المشكلة ليست من الواقي','أعيدي تشغيل الجهاز قسرياً وحدّثي النظام'],['الواقي غالباً هو السبب','استبدلي واقي الشاشة']]],
+ [[['السماعة الداخلية أو فتحاتها','نظّفي شبك السماعة بفرشاة ناعمة'],['الصوت معطل حتى بسماعة خارجية','راجعي إعدادات الصوت وحدّثي النظام']],[['غبار أو رطوبة','جففي الجهاز ولا تدخلي شيئاً في الفتحات'],null],[['الخلل على مستوى الجهاز','أعيدي التشغيل وأطفئي البلوتوث'],['الخلل في تطبيق محدد','راجعي أذونات التطبيق وحدّثيه']]],
+ [[['الخلل من الراوتر أو الخدمة','افصلي الراوتر دقيقة ثم شغليه'],['الخلل من جهاز واحد','انسي الشبكة واتصلي من جديد']],[['لا يوجد اتصال بالخدمة','تواصلي مع مزود الإنترنت'],null],[['ضعف التغطية','قرّبي الراوتر أو استخدمي مقوي إشارة'],null]],
+ [[['الذاكرة شبه ممتلئة','احذفي ما لا تحتاجينه وانقلي الصور للسحابة'],null],[['التطبيقات تغلق فجأة','حدّثي التطبيقات والنظام'],null],[['الجهاز يحتاج إعادة تشغيل','أعيدي تشغيله الآن'],null]],
+ [[['ضعف التهوية','ارفعي الجهاز ونظّفي الفتحات'],null],[['استهلاك مرتفع للموارد','أغلقي البرامج الثقيلة من مدير المهام'],null],[['انطفاء مفاجئ','احفظي نسخة من ملفاتك وراجعي فني'],null]]
+];
+const resultBeforeDx = result;
+result = function(){
+  resultBeforeDx();
+  const found = yes.map((a,i) => a !== null && DX[cur][i] && DX[cur][i][a ? 0 : 1]).filter(Boolean);
+  app.insertAdjacentHTML('afterbegin', `<div class="card"><h2>نتيجة التشخيص</h2><p>${found.length ? `ظهرت ${found.length} ملاحظات:` : 'ما ظهرت مشكلة واضحة، جرّبي الخطوات العامة بالأسفل.'}</p>${found.map(([p,s]) => `<p>🔴 <b>${p}</b><br>✅ الحل: ${s}</p>`).join('')}</div><h2>خطوات عامة</h2>`);
+};
+</script>
+<script>
+const ipadSVG = w => `<svg width="${w}" viewBox="0 0 90 120" fill="none" stroke="#4A9BFF" stroke-width="3" aria-hidden="true"><rect x="3" y="3" width="84" height="114" rx="10" fill="#EEF2FF"/><rect x="10" y="13" width="70" height="92" fill="#1967F0" stroke="none"/><path d="M34 111h22"/></svg>`;
+// الأقسام الجديدة: لكل سؤال [السؤال، المشكلة، الحل] وتظهر المشكلة إذا كانت الإجابة نعم
+const NEW = [
+ {icon:'💻', title:'مشاكل الكمبيوتر', warn:'احفظ ملفاتك قبل أي إصلاح.',
+  d:[['هل الكمبيوتر بطيء بشكل ملحوظ؟','برامج تستهلك الموارد','أغلق البرامج الثقيلة من مدير المهام'],['هل يعلق أو يعيد التشغيل لحاله؟','خلل في النظام أو التعريفات','حدّث النظام والتعريفات'],['هل تظهر إعلانات أو نوافذ غريبة؟','احتمال برنامج ضار','افحص الجهاز ببرنامج حماية واحذف البرامج المجهولة']],
+  tip:['أعد تشغيل الكمبيوتر',['✅ احفظ ملفاتك أولاً','✅ انتظر دقيقة ثم شغّله','❌ لا تقطع الكهرباء أثناء التحديث']]},
+ {icon:ipadSVG(30), title:'مشاكل الآيباد', warn:'لا تضغط على الشاشة بقوة.',
+  d:[['هل الشاشة تعلق أو ما تستجيب؟','تعليق في النظام','نفّذ إعادة تشغيل قسرية'],['هل التطبيقات تغلق فجأة؟','تطبيق أو نظام قديم','حدّث التطبيقات والنظام'],['هل التخزين شبه ممتلئ؟','مساحة التخزين قليلة','احذف ما لا تحتاجه من الإعدادات']],
+  tip:['جرّب إعادة التشغيل',['✅ تأكد إن الآيباد مشحون','✅ حدّث النظام','❌ لا تمسح الجهاز قبل النسخ الاحتياطي']]},
+ {icon:'⌨️', title:'الكيبورد ولوحة اللمس', warn:'أطفئ الجهاز قبل التنظيف.',
+  d:[['هل بعض الأزرار ما تكتب؟','غبار أو تعليق مؤقت','أعد التشغيل ونظّف حول الأزرار برفق'],['هل المؤشر يتحرك لحاله؟','أوساخ أو رطوبة على لوحة اللمس','نظّف لوحة اللمس وجففها'],['هل انسكب سائل على الكيبورد؟','ضرر محتمل من السائل','أطفئ الجهاز وافصل الشاحن وراجع فني فوراً']],
+  tip:['جرّب كيبورد أو ماوس خارجي',['✅ إذا اشتغل فالخلل في المدمج','✅ نظّف بقطعة قماش جافة','❌ لا تستخدم الماء']]},
+ {icon:'✏️', title:'قلم الآيباد', warn:'تأكد إن القلم متوافق مع موديل آيبادك.',
+  d:[['هل القلم ما يكتب أبداً؟','القلم غير مشحون أو غير متوافق','اشحنه وتأكد من توافقه'],['هل الخط يتقطع أثناء الكتابة؟','رأس القلم مرتخي أو متآكل','ثبّت الرأس أو استبدله'],['هل يفصل القلم فجأة؟','مشكلة في الاقتران','أعد إقران القلم من جديد']],
+  tip:['أعد إقران القلم',['✅ شغّل البلوتوث','✅ اشحن القلم','❌ لا تضغط على الرأس بقوة']]},
+ {icon:'🔐', title:'الأمان الرقمي', warn:'لا تعطِ رمز التحقق لأي أحد.',
+  d:[['هل وصلك رابط أو رسالة مشبوهة وفتحتها؟','احتمال تصيد','غيّر كلمة السر ولا تدخل أي بيانات'],['هل تستخدم نفس كلمة السر لأكثر من حساب؟','حساباتك معرضة معاً','استخدم كلمة قوية مختلفة لكل حساب'],['هل التحقق بخطوتين غير مفعّل؟','حماية الحساب ضعيفة','فعّل التحقق بخطوتين']],
+  tip:['راجع حماية حساباتك',['✅ فعّل التحقق بخطوتين','✅ حدّث جهازك','❌ لا تفتح روابط مجهولة']]}
+];
+const FIRST = G.length;
+NEW.forEach(x => { G.push({icon:x.icon, title:x.title, warn:x.warn, q:x.d.map(r => r[0]), s:x.d.map(r => r[2]), tip:x.tip}); DX.push(x.d.map(r => [[r[1], r[2]], null])); });
+solution = g => oldSolution(g) + (COST[G.indexOf(g)] ? `<p>التكلفة التقديرية للصيانة: ${COST[G.indexOf(g)]} ر.س</p>` : '');
+const art = g => `<div class="quiz-icon">${g.icon === NEW[1].icon ? ipadSVG(64) : g.icon}</div>`;
+const askCharging = ask;
+ask = function(){
+  if (cur < FIRST) return askCharging();
+  if (n === G[cur].q.length) return tipPage();
+  pick = null;
+  show(`<div class="flow">${bars('التشخيص', n+1)}${art(G[cur])}<h3>${G[cur].q[n]}</h3><button class="opt" onclick="choose(this,true)">نعم</button><button class="opt" onclick="choose(this,false)">لا</button><button class="go" id="next" disabled onclick="answer(pick)">التالي</button></div>`);
+};
+function tipPage(){
+  const g = G[cur], [title, tips] = g.tip;
+  show(`<div class="flow">${bars(title, 4)}${art(g)}<h3>${title}</h3><div class="tips"><b>نصائح مهمة:</b><br>${tips.join('<br>')}</div><button class="go" onclick="result()">تم التجربة ، متابعة</button></div>`);
+}
+// عند كل فتح أو تحديث: الشعار 3 ثوانٍ، ثم النبذة 5 ثوانٍ، ثم تسجيل الدخول
+const splashView = document.createElement('div');
+splashView.id = 'splash';
+splashView.innerHTML = `<svg class="lines" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#1E73E8" stroke-width="1.5" aria-hidden="true"><path d="M0 40l50 50h50l30 45M5 20v100l40 40v60M0 360l60-70 40 40v50M400 530h-25L240 665h-35l-80 80v55M400 600L280 720h-55l-70 80M400 745h-40l-55 55"/><g fill="#1E73E8"><circle cx="131" cy="138" r="4"/><circle cx="45" cy="224" r="4"/><circle cx="100" cy="382" r="4"/><circle cx="360" cy="570" r="4"/><circle cx="225" cy="720" r="4"/></g></svg><div class="brand"><svg width="170" viewBox="0 0 160 200" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M118 56V30Q118 10 98 10H38Q18 10 18 30V170Q18 190 38 190H96Q116 190 116 170V150" stroke="#fff" stroke-width="7"/><path d="M52 14l6 10h22l6-10M60 172h16" stroke="#fff" stroke-width="7"/><circle cx="84" cy="90" r="30" stroke="#1E9BFF" stroke-width="14" stroke-dasharray="11 12.56"/><circle cx="84" cy="90" r="24" fill="#1E9BFF"/><path d="M94 100l38 42" stroke="#1E9BFF" stroke-width="17"/><circle cx="84" cy="90" r="14" fill="#fff"/><path d="M84 90L70 76" stroke="#1E9BFF" stroke-width="10"/><circle cx="130" cy="140" r="3.5" fill="#021C4B"/></svg><div class="name" dir="ltr">Tech<span>SOS</span></div><p>مساعدك التقني لمشاكل الأجهزة</p><small>خدماتك · بسرعة · أمان · أسهل</small></div>`;
+document.body.append(splashView);
+setTimeout(() => {
+  splashView.remove();
+  about();
+  bar.style.display = 'none';
+  app.querySelectorAll('button').forEach(b => b.remove());
+  scrollTo(0, 0);
+  setTimeout(() => auth('login'), 5000);
+}, 3000);
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+</script>
+<script>
+const homeBeforeTitle = home;
+home = function(){
+  homeBeforeTitle();
+  const first = app.querySelectorAll('.grid button')[FIRST];
+  first.insertAdjacentHTML('beforebegin', '<h2 style="grid-column:1/-1">أبرز مشكلات اللابتوب والآيباد</h2>');
+  app.querySelector('.grid').lastElementChild.style.gridColumn = '1/-1';
+};
+</script>
+<script>
+// زر تخطي السؤال في كل الأقسام
+const SKIP_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6l-6 6 6 6M19 6l-6 6 6 6"/></svg>';
+// زر تخطِ في صفحة الحلول فقط: يرجع للرئيسية
+const resultBeforeSkip = result;
+result = function(){
+  resultBeforeSkip();
+  app.querySelector('.card').insertAdjacentHTML('beforeend', '<button class="skip" onclick="home()">تخطِ ' + SKIP_ICON + '</button>');
+};
+</script>
 </body>
 
+
 </html>
+
